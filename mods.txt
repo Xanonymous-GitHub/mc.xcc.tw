@@ -134,6 +134,11 @@ https://cdn.modrinth.com/data/aKCwCJlY/versions/TUbwu7eG/Structory_26.2_v1.3.7.j
 # https://modrinth.com/mod/nullscape/versions?l=fabric 26.2
 https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar
 
+# https://modrinth.com/mod/jei/versions?l=fabric 26.2
+https://cdn.modrinth.com/data/u6dRKJwZ/versions/SXeM2IjU/jei-26.2-fabric-30.39.0.233.jar
+
+# datapacks
+
 # https://modrinth.com/datapack/amplified-nether/versions?l=fabric 26.2
 https://cdn.modrinth.com/data/wXiGiyGX/versions/agiByWs3/Amplified_Nether_26.2_v1.2.16.jar
 
@@ -145,3 +150,5 @@ https://cdn.modrinth.com/data/bQ5TJA1E/versions/bVXaqvWr/Continents_26.2_v1.1.14
 
 # https://modrinth.com/datapack/structory-towers/versions?l=fabric 26.2
 https://cdn.modrinth.com/data/j3FONRYr/versions/ziO4YIv1/Structory_Towers_26.2_v1.0.17.jar
+
+
