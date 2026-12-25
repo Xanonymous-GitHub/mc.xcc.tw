@@ -1,0 +1,210 @@
+diff --git a/gradle.properties b/gradle.properties
+index a1558cf..c71e808 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -7,14 +7,14 @@ org.gradle.configuration-cache=false
+ 
+ # Fabric Properties
+ # check these on https://fabricmc.net/develop
+-minecraft_version=26.3
+-loader_version=0.19.5
+-loom_version=1.17-SNAPSHOT
++minecraft_version=26.4.1
++loader_version=0.20.1
++loom_version=1.20.2
+ 
+ # Mod Properties
+-mod_version = 2.0.5
++mod_version = 2.0.5+mc26.4-xcctw.1
+ maven_group = me.glitch.aitecraft
+ archives_base_name = shareenderchest
+ 
+ # Dependencies
+-fabric_api_version=0.160.5+26.3
++fabric_api_version=0.170.1+26.4.1
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index ad7845b..88babec 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,6 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.7.1-bin.zip
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ retries=0
+ retryBackOffMs=500
+diff --git a/src/main/java/me/glitch/aitecraft/shareenderchest/ShareEnderChest.java b/src/main/java/me/glitch/aitecraft/shareenderchest/ShareEnderChest.java
+index 6d55da9..582ee83 100644
+--- a/src/main/java/me/glitch/aitecraft/shareenderchest/ShareEnderChest.java
++++ b/src/main/java/me/glitch/aitecraft/shareenderchest/ShareEnderChest.java
+@@ -1,10 +1,11 @@
+ package me.glitch.aitecraft.shareenderchest;
+ 
+-import java.io.DataInputStream;
+-import java.io.DataOutputStream;
+-import java.io.File;
+-import java.io.FileInputStream;
+-import java.io.FileOutputStream;
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.StandardCopyOption;
++
++import com.mojang.serialization.Dynamic;
+ 
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+@@ -21,17 +22,23 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerSt
+ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.ServerStopping;
+ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.EndTick;
++import net.minecraft.SharedConstants;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.nbt.NbtAccounter;
++import net.minecraft.nbt.ListTag;
+ import net.minecraft.nbt.NbtIo;
++import net.minecraft.nbt.NbtOps;
++import net.minecraft.nbt.NbtUtils;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.sounds.SoundSource;
+ import net.minecraft.util.ProblemReporter;
++import net.minecraft.util.datafix.DataFixers;
++import net.minecraft.util.datafix.fixes.References;
+ import net.minecraft.world.ContainerHelper;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.SimpleMenuProvider;
+@@ -50,41 +57,75 @@ public class ShareEnderChest implements ModInitializer, ServerStopping, ServerSt
+     public static final Logger LOGGER = LoggerFactory.getLogger("shareenderchest");
+     private static final ProblemReporter reporter = new ProblemReporter.ScopedCollector(LOGGER);
+ 
++    // Files saved by the official 2.0.x builds carry no data version. 4903 is Minecraft 26.2.
++    private static final int UNVERSIONED_FILE = 4903;
++
+     private static SharedInventory sharedInventory;
+ 
+     private long ticksUntilSave;
+     private static Config config;
+ 
+     public void onServerStarted(MinecraftServer server) {
+-        File inventoryFile = getFile(server);
+-        if (inventoryFile.exists()) {
+-            try (FileInputStream inventoryFileInputStream = new FileInputStream(inventoryFile);
+-                 DataInputStream inventoryFileDataInput = new DataInputStream(inventoryFileInputStream)) {
+-                CompoundTag nbt = NbtIo.readCompressed(inventoryFileDataInput, NbtAccounter.unlimitedHeap());
+-                NonNullList<ItemStack> inventoryItemStacks = NonNullList.withSize(config.inventoryRows * 9, ItemStack.EMPTY);
+-                ContainerHelper.loadAllItems(TagValueInput.create(reporter, server.registryAccess(), nbt), inventoryItemStacks);
+-                sharedInventory = new SharedInventory(inventoryItemStacks);
+-            } catch (Exception e) {
+-                LOGGER.error("Error while loading inventory: " + e);
+-                sharedInventory = new SharedInventory(config.inventoryRows);
++        sharedInventory = new SharedInventory(config.inventoryRows);
++        Path file = getFile(server);
++        if (Files.notExists(file)) return;
++
++        try {
++            CompoundTag nbt = upgradeItems(NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap()));
++            NonNullList<ItemStack> stacks = NonNullList.withSize(config.inventoryRows * 9, ItemStack.EMPTY);
++            ContainerHelper.loadAllItems(TagValueInput.create(reporter, server.registryAccess(), nbt), stacks);
++            sharedInventory = new SharedInventory(stacks);
++
++            long loaded = stacks.stream().filter(stack -> !stack.isEmpty()).count();
++            int saved = nbt.getListOrEmpty("Items").size();
++            if (loaded < saved) {
++                LOGGER.error("Loaded only {} of {} stacks", loaded, saved);
++                keepCopy(file);
+             }
+-        } else {
+-            sharedInventory = new SharedInventory(config.inventoryRows);
++        } catch (Exception e) {
++            LOGGER.error("Error while loading inventory, starting with an empty one", e);
++            keepCopy(file);
++        }
++    }
++
++    /** Converts items from older Minecraft versions, as vanilla does for its own containers. */
++    private static CompoundTag upgradeItems(CompoundTag nbt) {
++        int from = NbtUtils.getDataVersion(nbt, UNVERSIONED_FILE);
++        int to = SharedConstants.getCurrentVersion().dataVersion().version();
++        ListTag upgraded = new ListTag();
++        nbt.getListOrEmpty("Items").compoundStream()
++                .map(item -> new Dynamic<>(NbtOps.INSTANCE, item))
++                .map(item -> DataFixers.getDataFixer().update(References.ITEM_STACK, item, from, to).getValue())
++                .forEach(upgraded::add);
++        nbt.put("Items", upgraded);
++        return nbt;
++    }
++
++    /** Moves a file that could not be read completely out of reach of the next save. */
++    private static void keepCopy(Path file) {
++        Path copy = file.resolveSibling(file.getFileName() + ".unreadable-" + System.currentTimeMillis());
++        try {
++            Files.move(file, copy);
++            LOGGER.error("Kept the original file as {}", copy);
++        } catch (IOException e) {
++            LOGGER.error("Could not keep a copy of {}", file, e);
+         }
+     }
+ 
+     public static void saveInventory(MinecraftServer server) {
+-        File inventoryFile = getFile(server);
+         NonNullList<ItemStack> inventoryItemStacks = NonNullList.withSize(config.inventoryRows * 9, ItemStack.EMPTY);
+         TagValueOutput output = TagValueOutput.createWithContext(reporter, server.registryAccess());
+         ContainerHelper.saveAllItems(output, sharedInventory.getList(inventoryItemStacks));
+-        CompoundTag nbt = output.buildResult();
+-        try (FileOutputStream inventoryFileOutputStream = new FileOutputStream(inventoryFile);
+-             DataOutputStream inventoryFileDataOutput = new DataOutputStream(inventoryFileOutputStream)) {
+-            inventoryFile.createNewFile();
+-            NbtIo.writeCompressed(nbt, inventoryFileDataOutput);
+-        } catch (Exception e) {
+-            LOGGER.error("Error while saving inventory: " + e);
++        CompoundTag nbt = NbtUtils.addCurrentDataVersion(output.buildResult());
++
++        // Write a temporary file first: a full disk must not destroy the last good save.
++        Path file = getFile(server);
++        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
++        try {
++            NbtIo.writeCompressed(nbt, temporary);
++            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
++        } catch (IOException e) {
++            LOGGER.error("Error while saving inventory, keeping the previous save", e);
+         }
+     }
+ 
+@@ -172,7 +213,7 @@ public class ShareEnderChest implements ModInitializer, ServerStopping, ServerSt
+         return ((BlockItem) item).getBlock() instanceof EnderChestBlock;
+     }
+ 
+-    private static File getFile(MinecraftServer server) {
+-        return server.getWorldPath(LevelResource.ROOT).resolve("shareenderchest.sav").toFile();
++    private static Path getFile(MinecraftServer server) {
++        return server.getWorldPath(LevelResource.ROOT).resolve("shareenderchest.sav");
+     }
+ }
+diff --git a/src/main/resources/fabric.mod.json b/src/main/resources/fabric.mod.json
+index 083ce88..447671b 100644
+--- a/src/main/resources/fabric.mod.json
++++ b/src/main/resources/fabric.mod.json
+@@ -1,7 +1,7 @@
+ {
+   "schemaVersion": 1,
+   "id": "shareenderchest",
+-  "version": "2.0.5",
++  "version": "2.0.5+mc26.4-xcctw.1",
+ 
+   "name": "ShareEnderChest",
+   "description": "Shift + Right-click any enderchest to use it as a Shared Ender Chest",
+@@ -38,7 +38,7 @@
+   "depends": {
+     "fabricloader": ">=0.4.0",
+     "fabric-api": "*",
+-    "minecraft": ">=26.3",
++    "minecraft": "~26.4",
+     "java": ">=25"
+   }
+ }
