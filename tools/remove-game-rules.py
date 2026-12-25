@@ -13,6 +13,7 @@ import gzip
 import os
 import re
 import shutil
+import stat
 import sys
 from pathlib import Path
 
@@ -49,8 +50,12 @@ def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     path, namespace = Path(sys.argv[1]) / "data/minecraft/game_rules.dat", sys.argv[2]
-    owner = path.stat()
-    if os.geteuid() == 0:  # act as the owner, so that no file ends up owned by root
+    owner = path.lstat()
+    if not stat.S_ISREG(owner.st_mode):
+        raise SystemExit(f"{path} is not a regular file, nothing done")
+    if os.geteuid() == 0:  # act as the owner, who can only change their own files
+        if owner.st_uid == 0:
+            raise SystemExit(f"{path} belongs to root, nothing done")
         os.setgroups([])
         os.setgid(owner.st_gid)
         os.setuid(owner.st_uid)
