@@ -38,7 +38,9 @@ services:
       OVERRIDE_ICON: "TRUE" # Overrides the server icon
       SERVER_NAME: "XCCTW SMP" # Server name
       OPS_FILE: "/extras/ops.json" # File containing OP players
-      MEMORY: "20G" # Amount of memory allocated for the server
+      # Java heap. Of the 23.5 GB on the host, Java needs about 2 GB more than this, and Linux
+      # needs the rest to cache world files. With 20G, the host started to swap.
+      MEMORY: "16G"
       NETWORK_COMPRESSION_THRESHOLD: 512 # Size at which data is compressed
       SIMULATION_DISTANCE: 3 # Server view distance in chunks
       MAX_TICK_TIME: "-1" # Maximum amount of time for a tick
@@ -48,102 +50,17 @@ services:
       RESOURCE_PACK: "https://github.com/Xanonymous-GitHub/mc.xcc.tw/releases/download/26.4.1/wyvernity-datapack-resources-v5-6_mc-26-4.zip"
       RESOURCE_PACK_ENFORCE: "true"
       RESOURCE_PACK_SHA1: "d833219b0894c1ceb8e828707cd174e3908cc2aa"
-      JVM_OPTS: >
-        -Xms20G -Xmx20G
-        -XX:MaxDirectMemorySize=4G
-        -XX:MaxMetaspaceSize=2G
-        -XX:+UnlockExperimentalVMOptions 
-        -XX:+UnlockDiagnosticVMOptions 
-        -Dterminal.jline=false 
-        -Dterminal.ansi=true 
-        -Djline.terminal=jline.UnsupportedTerminal 
-        -Dlog4j2.formatMsgNoLookups=true 
-        -XX:+AlwaysActAsServerClassMachine 
-        -XX:+AlwaysPreTouch 
-        -XX:+DisableExplicitGC 
-        -XX:+UseNUMA 
-        -XX:AllocatePrefetchStyle=3 
-        -XX:NmethodSweepActivity=1 
-        -XX:ReservedCodeCacheSize=2G 
-        -XX:NonNMethodCodeHeapSize=1G 
-        -XX:ProfiledCodeHeapSize=512M 
-        -XX:NonProfiledCodeHeapSize=512M 
-        -XX:+PerfDisableSharedMem 
-        -XX:+UseFastUnorderedTimeStamps 
-        -XX:+UseCriticalJavaThreadPriority 
-        -XX:+EagerJVMCI 
-        -Dgraal.TuneInlinerExploration=1 
-        -Dgraal.CompilerConfiguration=enterprise 
-        -XX:+UseG1GC 
-        -XX:+ParallelRefProcEnabled 
-        -XX:MaxGCPauseMillis=200 
-        -XX:+DisableExplicitGC 
-        -XX:+AlwaysPreTouch 
-        -XX:G1NewSizePercent=20 
-        -XX:G1MaxNewSizePercent=60 
-        -XX:G1HeapRegionSize=64M 
-        -XX:G1ReservePercent=20 
-        -XX:G1HeapWastePercent=5 
-        -XX:G1MixedGCCountTarget=4 
-        -XX:InitiatingHeapOccupancyPercent=5 
-        -XX:G1MixedGCLiveThresholdPercent=90 
-        -XX:G1RSetUpdatingPauseTimePercent=5 
-        -XX:SurvivorRatio=8 
-        -XX:MaxTenuringThreshold=1 
-        -XX:+UseStringDeduplication 
-        -XX:+UseFastUnorderedTimeStamps 
-        -XX:+UseAES 
-        -XX:+UseAESIntrinsics 
-        -XX:+UseFMA 
-        -XX:+UseLoopPredicate 
-        -XX:+RangeCheckElimination 
-        -XX:+EliminateLocks 
-        -XX:+DoEscapeAnalysis 
-        -XX:+UseCodeCacheFlushing 
-        -XX:+SegmentedCodeCache 
-        -XX:+UseFastJNIAccessors 
-        -XX:+OptimizeStringConcat 
-        -XX:+UseCompressedOops 
-        -XX:+UseThreadPriorities 
-        -XX:+OmitStackTraceInFastThrow 
-        -XX:+TrustFinalNonStaticFields 
-        -XX:ThreadPriorityPolicy=1 
-        -XX:+UseInlineCaches 
-        -XX:+RewriteBytecodes 
-        -XX:+RewriteFrequentPairs 
-        -XX:-DontCompileHugeMethods 
-        -XX:+UseFPUForSpilling 
-        -XX:+UseVectorCmov 
-        -XX:+UseXMMForArrayCopy 
-        -XX:+UseTransparentHugePages 
-        -XX:+UseLargePages 
-        -XX:+EnableJVMCI 
-        -XX:+EnableJVMCIProduct 
-        -XX:+UseJVMCICompiler 
-        -XX:ConcGCThreads=4 
-        -XX:MaxNodeLimit=240000 
-        -XX:NodeLimitFudgeFactor=8000 
-        -XX:ParallelGCThreads=8 
-        -Dfile.encoding=UTF-8 
-        -Xlog:async 
-        -Djava.security.egd=file:/dev/urandom --add-modules jdk.incubator.vector
-        -Djline.terminal=jline.UnsupportedTerminal 
-        -Djvmci.Compiler=graal 
-        -Daikars.new.flags=true 
-        -Dusing.aikars.flags=https://mcflags.emc.gs 
-        -Dgraal.DetectInvertedLoopsAsCounted=true 
-        -Dgraal.EnterprisePartialUnroll=true 
-        -Dgraal.InfeasiblePathCorrelation=true 
-        -Dgraal.LoopInversion=true 
-        -Dgraal.OptDuplication=true 
-        -Dgraal.SpeculativeGuardMovement=true 
-        -Dgraal.StripMineNonCountedLoops=true 
-        -Dgraal.TuneInlinerExploration=1 
-        -Dgraal.UsePriorityInlining=true 
-        -Dgraal.Vectorization=true 
-        -Dgraal.VectorizeHashes=true 
-        -Dgraal.VectorizeSIMD=true --add-modules=jdk.incubator.vector
-
+      # Keep this list short. JVM defaults improve with each release, copied flag lists do not.
+      # Measure a change with tools/benchmark.py before you keep it.
+      JVM_XX_OPTS: >-
+        -XX:+AlwaysPreTouch
+        -XX:+UseTransparentHugePages
+        -XX:+UseCompactObjectHeaders
+      # The vector module speeds up c2me. The second option sets the number of threads that load and
+      # generate chunks. c2me picks 2 on this host, 3 keep up better with several fast players.
+      JVM_OPTS: >-
+        --add-modules=jdk.incubator.vector
+        -Dc2me.base.config.override.globalExecutorParallelism=3
       REMOVE_OLD_MODS: "true"
       OVERRIDE_OPS: "true"
       CONSOLE: "FALSE"
