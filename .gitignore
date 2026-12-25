@@ -223,3 +223,5 @@ mc-backups
 
 # local backup files
 real-backups
+# Secrets of this deployment
+.env

@@ -19,8 +19,13 @@ services:
     ports:
       - "25565:25565" # Default Minecraft port
     pull_policy: "always" # Always pull the latest image
+    # Docker kills the server after 10 seconds by default, too early to save a large world
+    stop_grace_period: 3m
     environment:
       VERSION: "26.4.1" # Minecraft version
+      STOP_DURATION: 150 # Seconds that the server gets to save the world, less than stop_grace_period
+      # A fixed password keeps backups working after the server restarts. The port is not published.
+      RCON_PASSWORD: "${RCON_PASSWORD:?copy .env.example to .env and set a password}"
       EULA: "TRUE" # You need to agree to the EULA to run the server
       TYPE: "FABRIC" # Server type
       MODE: "survival" # Game mode
@@ -155,8 +160,10 @@ services:
     image: itzg/mc-backup
     environment:
       BACKUP_INTERVAL: "48h"
-      # instead of network_mode below, could declare RCON_HOST
       RCON_HOST: mc
+      RCON_PASSWORD: "${RCON_PASSWORD:?copy .env.example to .env and set a password}"
+      # The defaults of the image, plus heap dumps
+      EXCLUDES: "*.jar,cache,logs,*.tmp,*.hprof"
       # POST_BACKUP_SCRIPT_FILE: /post-backup.sh
       # The directory where the Minecraft backups are stored.
       BACKUP_DIR: /backups
@@ -184,12 +191,11 @@ services:
       - ~/minecraft-backup-pool:/pool
       # mount the post-backup script
       - ./post-backup.sh:/post-backup.sh:ro
-    # share network namespace with server to simplify rcon access
-    network_mode: "service:mc"
     restart: always
     pull_policy: "always" # Always pull the latest image
     depends_on:
-      - mc
+      mc:
+        condition: service_healthy
 
 volumes:
   mc: { }
