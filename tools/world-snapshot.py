@@ -137,7 +137,8 @@ def summarise_chunk(chunk: dict, kind: str) -> dict:
     # 26.4 parks the biomes of an old chunk in `noise_biomes` until the chunk is loaded
     # completely. Until then `biomes` holds a placeholder.
     unfinished = chunk.get("retrogen")
-    biomes = "noise_biomes" if unfinished else "biomes"
+    parked = unfinished or str(chunk.get("status")).endswith("noise_biomes")
+    biomes = "noise_biomes" if parked else "biomes"
     return {
         "status": unfinished["target_status"]
         if unfinished
