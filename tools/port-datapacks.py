@@ -5,7 +5,8 @@ Targets Minecraft 26.4.x (data pack format 129.0). Uses only the standard librar
 
   port-datapacks.py ftmc <original.zip> <output.zip>
       Rewrites the FTMC packs (made for 1.21): game rule names, block entity ids,
-      block state fields, and text components stored as JSON strings.
+      block state fields, and text components stored as JSON strings. It also makes
+      Bullet Cart move its carts without teleports (see PUSH below).
 
   port-datapacks.py mod-fixes <official-incendium-26.3-mod.jar> <output.zip>
       Writes a small override pack for mods whose official jar has broken data.
@@ -33,6 +34,29 @@ CLICK_FIELD = {
     "suggest_command": "command",
     "open_url": "url",
     "change_page": "page",
+}
+# Bullet Cart pushes a cart with up to ten teleports per tick. Each one also teleports the
+# rider, and the game ignores a rider's movement until the client confirms the newest one.
+# The active area then falls behind, and the cart slows down or stops. Changing the
+# position directly has no such effect. 1 km/h is 125/9 thousandths of a block per tick.
+PUSH_PATH = "data/ftmc/function/bcartv2/engine/push.mcfunction"
+PUSH = """\
+# Move the cart by its ftbcspeed (km/h) along one axis, without a teleport.
+# Arguments: axis (0 = x, 2 = z), sign (+ or -)
+scoreboard players operation @s ftbc_reg_0 = @s ftbcspeed
+scoreboard players set @s ftbc_reg_const 125
+scoreboard players operation @s ftbc_reg_0 *= @s ftbc_reg_const
+scoreboard players set @s ftbc_reg_const 9
+scoreboard players operation @s ftbc_reg_0 /= @s ftbc_reg_const
+$execute store result score @s ftbc_reg_1 run data get entity @s Pos[$(axis)] 1000
+$scoreboard players operation @s ftbc_reg_1 $(sign)= @s ftbc_reg_0
+$execute store result entity @s Pos[$(axis)] double 0.001 run scoreboard players get @s ftbc_reg_1
+"""
+PUSH_DIRECTIONS = {
+    "east": (0, "+"),
+    "west": (0, "-"),
+    "south": (2, "+"),
+    "north": (2, "-"),
 }
 # The plants only have to exist: without them, the game drops the castle piece.
 REMOVED_INCENDIUM_PLANTS = {
@@ -248,6 +272,22 @@ def port_line(line):
     return line
 
 
+def push_without_teleport(text, axis, sign):
+    """Replace the ten teleports of a Bullet Cart direction with one call of PUSH."""
+    teleport = re.compile(
+        r"execute as @s\[tag=ftbc_speed_bit_\d\] at @s run teleport .*"
+    )
+    lines = text.splitlines()
+    found = [i for i, line in enumerate(lines) if teleport.fullmatch(line)]
+    if len(found) != 10 or found[-1] - found[0] != 9:
+        raise ValueError(f"expected ten teleports in a row, found {len(found)}")
+    call = f'function ftmc:bcartv2/engine/push {{axis:{axis},sign:"{sign}"}}'
+    lines[found[0] : found[-1] + 1] = [
+        f"execute if entity @s[scores={{ftbcspeed=1..}}] run {call}"
+    ]
+    return "\n".join(lines)
+
+
 def write_zip(path, files):
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as out:
         for name, data in sorted(files.items()):
@@ -282,6 +322,10 @@ def port_ftmc(source, target):
             elif name.endswith(".mcfunction"):
                 before = data.decode("utf-8")
                 after = "\n".join(port_line(line) for line in before.splitlines())
+                direction = re.fullmatch(r".*/bcartv2/engine/(\w+)\.mcfunction", name)
+                if direction and direction[1] in PUSH_DIRECTIONS:
+                    after = push_without_teleport(after, *PUSH_DIRECTIONS[direction[1]])
+                    files[PUSH_PATH] = PUSH.encode()
                 changed += after != "\n".join(before.splitlines())
                 data = after.encode("utf-8")
             files[name] = data

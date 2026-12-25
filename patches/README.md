@@ -8,7 +8,7 @@ exists, how to rebuild it and when to drop it. Written for the upgrade from Mine
 |---|---|---|
 | ShareEnderChest 2.0.5, patched | `local-mods/shareenderchest-*.jar`, `patches/shareenderchest/` | An official build for 26.4 or later exists. Read [Before you drop the patch](#before-you-drop-the-patch) first. |
 | Fixes for data inside official mods | `datapacks/mod-fixes_mc-26-4.zip` | See [mod-fixes](#mod-fixes). Each fix has its own condition. |
-| Three FTMC datapacks, ported from 1.21 | `datapacks/FTMC * for 26.4.zip` | The author releases a version for 26.4 or later. |
+| Three FTMC datapacks, ported from 1.21 | `datapacks/FTMC * for 26.4.zip` | The author releases a version for 26.4 or later. For Bullet Cart, read [Trains that slow down](#trains-that-slow-down) first. |
 | Mods without a declared 26.4.1 build | `# pinned:` lines in `mods.txt` | The mod updater reports an official build. |
 
 To look for official builds:
@@ -69,14 +69,35 @@ tools/port-datapacks.py mod-fixes Incendium_26.3_v5.5.4+26.3.jar datapacks/mod-f
 
 Bullet Cart, Railway Builder and Speedometer have no release after 1.21. On 26.2 two of
 their load functions were broken, and one broken function disables **all** load functions
-of all datapacks. The port changes only the format, not the behaviour: game rule names,
-block entity ids, block states and text components.
+of all datapacks. The port changes the format: game rule names, block entity ids, block
+states and text components. Bullet Cart also gets one fix, described below.
 
 ```bash
 tools/port-datapacks.py ftmc "<original for 1.21>.zip" "datapacks/<name> for 26.4.zip"
 ```
 
 The originals are in the git history of `datapacks/`.
+
+### Trains that slow down
+
+The original Bullet Cart moves a cart with up to ten teleports per tick, and Minecraft
+teleports the rider along. The server ignores the rider's movement until the client confirms
+the newest teleport. On a moving train the next one usually comes first. The active area
+around the rider then falls behind, the cart leaves it, and the train slows down or stops
+until the rider joins again. Minecraft 26.2 has the same rule.
+
+The port writes the position of the cart directly (`push.mcfunction`), which does not
+teleport the rider. The speed stays the same. Measured on a copy of our world with a client
+that answers after 60 ms, at 90 km/h for one minute:
+
+| | Original | Fixed |
+|---|---|---|
+| Speed, compared with the target | 80 % | 100 % |
+| Ticks in which the cart was active | 36 % | 100 % |
+| Largest distance between cart and active area | 13 chunks | 1 chunk |
+
+Before you use an official release, search its `engine` functions for `teleport @s`. If they
+still run on every tick, the problem comes back.
 
 ## Mods that lock players out
 
