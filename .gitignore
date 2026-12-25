@@ -225,3 +225,6 @@ mc-backups
 real-backups
 # Secrets of this deployment
 .env
+
+# Python
+__pycache__/

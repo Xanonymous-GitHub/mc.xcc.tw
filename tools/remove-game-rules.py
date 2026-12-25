@@ -49,19 +49,22 @@ def main() -> None:
     if len(sys.argv) != 3:
         raise SystemExit(__doc__)
     path, namespace = Path(sys.argv[1]) / "data/minecraft/game_rules.dat", sys.argv[2]
+    owner = path.stat()
+    if os.geteuid() == 0:  # act as the owner, so that no file ends up owned by root
+        os.setgroups([])
+        os.setgid(owner.st_gid)
+        os.setuid(owner.st_uid)
     kept, removed = without_rules(gzip.decompress(path.read_bytes()), namespace)
     if not removed:
         print(f"no rules of {namespace} found")
         return
     shutil.copy2(path, path.with_name(f"{path.name}.before-{namespace}"))
-    new, owner = path.with_name(f"{path.name}.new"), path.stat()
+    new = path.with_name(f"{path.name}.new")
     with new.open("wb") as file:
         file.write(gzip.compress(kept))
         file.flush()
         os.fsync(file.fileno())
     new.chmod(owner.st_mode & 0o777)
-    if os.geteuid() == 0:
-        os.chown(new, owner.st_uid, owner.st_gid)
     new.replace(path)
     for rule, value in removed.items():
         print(f"removed {rule} = {str(value).lower()}")
