@@ -108,10 +108,16 @@ whose client lacks an entry that a server mod added.
 - **Axiom is removed for this reason.** It adds four game rules, so from 26.4 on only
   players with Axiom could join. On 26.2 Fabric API did not compare game rules yet. Axiom
   can come back when its rules are gone or optional, or when Fabric API stops comparing
-  them. `tools/check-plain-client.py` tells.
+  them. `tools/check-plain-client.py` tells. It does not read the contents of the registries,
+  so join once with a real client without mods too.
 - **Clean the world before you remove such a mod.** Its rules stay in `game_rules.dat`.
   Minecraft then rejects the whole file and resets every rule, `keep_inventory` included.
-  Stop the server and run `tools/remove-game-rules.py <world> <namespace>` first.
+  Stop the server and clean the world first:
+
+  ```bash
+  docker run --rm --network none -v mcxcctw_mc:/data -v ./tools:/tools:ro python:3-alpine \
+    python3 /tools/remove-game-rules.py /data/world <namespace>
+  ```
 
 ## Next upgrade, step by step
 
@@ -120,7 +126,8 @@ whose client lacks an entry that a server mod added.
    lacks. Java reports these only when the code runs, sometimes hours after the start.
 3. Unpack a backup, copy it, and start the copy with the new version. Read the whole log.
 4. Compare the copy before and after with `tools/world-snapshot.py`.
-5. Let a plain client join the copy with `tools/check-plain-client.py`.
+5. Let a plain client join the copy with `tools/check-plain-client.py`. It tests the mods in
+   the copy, so do step 3 first.
 6. Compare the speed with `tools/benchmark.py`.
 7. Take a fresh backup, stop the server, then switch. A world never goes back to an older
    version, so the backup is the only way back.

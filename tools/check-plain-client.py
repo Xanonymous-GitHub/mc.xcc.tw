@@ -11,6 +11,9 @@ Starts a throwaway server from a copy of a stopped server's data directory, join
 plain client, stays for a few seconds, and prints the reason if the server refuses. The
 exit code is 0 only if the client got into the world.
 
+It tests the mods inside the data directory and warns if they differ from mods.txt and
+local-mods. It does not read the contents of the registries, as a real client does.
+
 The packet numbers come from the server's own data generator, so they always fit the
 version. Needs Docker and Python 3.12 or later.
 """
@@ -26,8 +29,9 @@ import time
 import uuid
 import zlib
 from pathlib import Path
+from urllib.parse import unquote
 
-from throwaway_server import Server, run, throwaway_server
+from throwaway_server import REPOSITORY, Server, run, throwaway_server
 
 COMPRESSION = 2  # flag in the login packets that switch connection options on
 PACK_ACCEPTED, PACK_DOWNLOADED, PACK_LOADED = 3, 4, 0
@@ -148,7 +152,7 @@ class PlainClient:
 def packet_numbers(server: Server) -> tuple[int, dict]:
     """Let the vanilla server jar describe its own protocol."""
     script = """
-        jar=$(ls -t /data/.fabric/server/*-server.jar | head -1); cd "$(mktemp -d)"
+        jar="/data/.fabric/server/$VERSION-server.jar"; cd "$(mktemp -d)"
         java -DbundlerMainClass=net.minecraft.data.Main -jar "$jar" --reports >log 2>&1 || cat log
         unzip -p "$jar" version.json; echo; echo ===; cat generated/reports/packets.json
     """
@@ -160,6 +164,20 @@ def packet_numbers(server: Server) -> tuple[int, dict]:
     return int(protocol[1]), json.loads(packets)
 
 
+def warn_about_other_mods(data: Path) -> None:
+    """The result says nothing about mods that are not in the data directory yet."""
+    links = (REPOSITORY / "mods.txt").read_text().splitlines()
+    wanted = {unquote(link.rsplit("/", 1)[1]) for link in links if link[:4] == "http"}
+    wanted |= {jar.name for jar in (REPOSITORY / "local-mods").glob("*.jar")}
+    present = {jar.name for jar in (data / "mods").glob("*.jar")}
+    for title, names in (
+        ("NOT TESTED, only in this repository", wanted - present),
+        ("tested, but not in this repository", present - wanted),
+    ):
+        for name in sorted(names):
+            print(f"WARNING: {title}: {name}", file=sys.stderr)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -169,6 +187,7 @@ def main() -> None:
     parser.add_argument("--stay", type=float, default=10, help="seconds in the world")
     arguments = parser.parse_args()
 
+    warn_about_other_mods(arguments.data)
     changes = dict(item.split("=", 1) for item in arguments.set)
     with throwaway_server(arguments.data, changes) as server:
         server.wait_until_ready()

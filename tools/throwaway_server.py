@@ -129,6 +129,8 @@ def throwaway_server(
     prepare: Callable[[Path], None] = lambda data: None,
 ) -> Iterator[Server]:
     """Copy `source`, call `prepare` with the copy, and start a server from it."""
+    # Copying a symlink would copy only the link, and the server would use the original.
+    source = source.resolve()
     image, settings = compose_settings()
     settings |= changes or {}
     for key in removed:
@@ -140,7 +142,7 @@ def throwaway_server(
     ).strip()
     settings["JVM_OPTS"] = settings.get("JVM_OPTS", "") + " -Xlog:gc:file=/data/gc.log"
     # The copy sits next to the original, because a cheap clone needs the same file system.
-    work = Path(tempfile.mkdtemp(prefix="throwaway-", dir=source.resolve().parent))
+    work = Path(tempfile.mkdtemp(prefix="throwaway-", dir=source.parent))
     name = f"mc-{work.name}"
     try:
         copy_data(source, work / "data")
