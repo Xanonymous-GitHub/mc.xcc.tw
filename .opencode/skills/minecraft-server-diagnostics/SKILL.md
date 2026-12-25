@@ -12,6 +12,7 @@ Use this skill when diagnosing the `mc.xcc.tw` Minecraft server or a similar rem
 - Do not stop, restart, reload, kill, prune, delete, move, overwrite, or edit live world files unless the user explicitly asks and the risk is stated.
 - Do not run destructive Minecraft commands such as `/kill`, `/setblock`, `/fill`, `/datapack disable`, `/gamerule`, `/reload`, `/save-all`, `/stop`, or `/restart` unless the user explicitly approves.
 - Prefer read-only commands: `git log`, `git status`, `docker compose ps`, `docker stats --no-stream`, `docker compose logs`, `rcon-cli "tick query"`, `rcon-cli "datapack list enabled"`, `rcon-cli "data get ..."`, `jcmd <pid> Thread.print -l`.
+- Never run `jcmd`, `jstack` or `jstat` on PID 1. In the container, PID 1 is `mc-server-runner`, not Java, and the signal these tools send kills it, together with the server. Find the Java process first with `pgrep -x java`.
 - If a command may mutate runtime state, say so before running it and ask one short question.
 - Be careful with RCON output: some commands are slow or return huge responses on a lagging server. Use targeted selectors and avoid broad `@e` data dumps.
 - If the server is already lagging badly, prefer passive evidence first: logs, stats, thread dump, current datapack list, and targeted score/storage reads.
@@ -23,7 +24,7 @@ Use this skill when diagnosing the `mc.xcc.tw` Minecraft server or a similar rem
 - Remote repo path: `/home/xanonymous/mc.xcc.tw`.
 - Main service is Docker Compose service `mc`.
 - Common container name: `mcxcctw-mc-1`.
-- Docker image currently configured in `docker-compose.yml`: `itzg/minecraft-server:stable-java25-graalvm`.
+- Docker image currently configured in `docker-compose.yml`: `itzg/minecraft-server:java25-graalvm`.
 - Minecraft/Fabric version is configured by `VERSION` in `docker-compose.yml`.
 - Mods are sourced from `mods.txt` via `MODS_FILE=/extras/mods.txt`.
 - Datapacks are mounted from project `./datapacks/` to container `/datapacks`, then copied into `/data/world/datapacks` by the image.

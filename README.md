@@ -10,30 +10,42 @@ In this configuration, we use `docker-compose` to manage the server, and use `do
 
 ## How to use
 
-Basically, all server setup was done in `docker-compose.yml`, and you can use `docker-compose` to manage the server.
+`docker-compose.yml` holds the whole server setup. Create the password that the backup
+container uses to talk to the server, then start everything:
 
 ```bash
+cp .env.example .env # then set RCON_PASSWORD in it, for example to the output of: openssl rand -hex 24
 docker compose up -d
 ```
 
-Most of the required documents are in `itzg/minecraft-server`'s website.
-You can visit [here](https://docker-minecraft-server.readthedocs.io/) to get more information.
+Most settings come from the `itzg/minecraft-server` image, see
+[its documentation](https://docker-minecraft-server.readthedocs.io/).
 
-## How to add mods, datapacks, and other things
+## Mods and datapacks
 
-### mods
+| What | Where |
+|---|---|
+| Mods with a download link | `mods.txt` |
+| Mods that we had to patch | `local-mods/` |
+| Datapacks | `datapacks/`, with their sources in `datapacks/url.txt` |
+| Resource pack | A GitHub release of this repository, named after the Minecraft version |
 
-We use `mods.txt` to manage mods, and you can add mods' name in it.
+We use official releases wherever possible. [patches/README.md](patches/README.md) lists every
+exception, and the steps for the next Minecraft upgrade.
 
-### datapacks
+To remove a mod or datapack, delete it here and run `docker compose up -d --force-recreate mc`.
+The image then removes it from the server too.
 
-Although we can use `datapacks.txt` to manage datapacks, but we don't use it now, since not all datapacks are placed in a solid network location.
+## Tools
 
-That means when server try to download datapacks from the network, it may fail.
+| Tool | Purpose |
+|---|---|
+| `tools/check-mod-links.py` | Find mods that call Minecraft methods the new version no longer has |
+| `tools/world-snapshot.py` | Check that an upgrade did not lose players, items or chunks |
+| `tools/benchmark.py` | Measure chunk loading for several fast players |
+| `tools/port-datapacks.py` | Rebuild the datapacks that have no official version |
 
-So we directly pre-download all datapacks and place them in `datapacks` folder.
-
-### backup
+## Backups
 
 Although we have already added `itzg/mc-backup` to backup the server, but we still need to backup the server manually.
 
@@ -43,23 +55,23 @@ You can use `copy-backup-example.sh` to copy the latest backup to your local com
 ./copy-backup.sh # alter the example script to your own.
 ```
 
-#### backup the server immediately from the volume
+### Back up the server immediately from the volume
 
-The regular backup process will only backup the server once per day, but if you want to backup the server immediately, you can use the following command to do it.
+The backup container makes a backup every 48 hours, but if you want to backup the server immediately, you can use the following command to do it.
 
 ```bash
 rm -rf ~/volume-tmp-transfer
-docker run --rm -v minecraft_mc:/data -v ~/volume-tmp-transfer:/backup alpine ash -c "cd /data ; cp -av . /backup/"
+docker run --rm -v mcxcctw_mc:/data -v ~/volume-tmp-transfer:/backup alpine ash -c "cd /data ; cp -av . /backup/"
 ```
 
 Then, restore the backup by the following command.
 
 ```bash
-docker run --rm -v minecraft_mc:/data -v ~/volume-tmp-transfer:/backup alpine ash -c "cd /backup ; cp -av . /data/"
+docker run --rm -v mcxcctw_mc:/data -v ~/volume-tmp-transfer:/backup alpine ash -c "cd /backup ; cp -av . /data/"
 rm -rf ~/volume-tmp-transfer
 ```
 
-#### Setup the git-lfs for backup
+### Set up git-lfs for backups
 
 ![](https://miro.medium.com/v2/resize:fit:4800/format:webp/1*wWLUp_ZrxBppQ-fPmrwyLQ.jpeg)
 
@@ -119,16 +131,11 @@ Things you may need to care about:
 - Put your token-url in a secret place. In my case, I put it in the docker secret.
 - Consider rewrite all git history to ensure the previous LFS files won't existed in the `.git` folder. (I use `git filter-repo` to do this). This will help us to reduce the repository's size, and also help us to avoid the LFS files to stay on the remote repository. Using `git filter-repo` will remove the git remote configuration, so we need to add it again.
 
-## How to remove unused mods, datapacks, and other things
+## Editing files on the server
 
-Usually this happened when we remove a mod "A" in `mods.txt`. The mod "A" will still in the `mods` folder, since there's no any integrations can help us apply mod-removal changes automatically. This will cause the server to crash once server's version has upgraded to a newer number but the mod "A" didn't.
-
-So do datapacks.
-
-Therefor, for manually removing unused mods, datapacks, and other things, we may consider to use `docker-compose-volume-check.yml` to modify the volume.
+Some settings live in the world itself, for example `world/carpet.conf`. To edit such files, stop the
+server and open a shell in a container that has the volume mounted:
 
 ```bash
 docker compose -f docker-compose-volume-check.yml up -d
 ```
-
-This will immediately stop the minecraft server (if running) and initiate a new simple linux server (ubuntu) which has minecraft's volume mounted, and you can modify the volume as you want.
