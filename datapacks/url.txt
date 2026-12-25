@@ -1,20 +1,13 @@
-# blazeandcave-s-advancements-pack
-# https://www.planetminecraft.com/data-pack/blazeandcave-s-advancements-pack-1-12/
+# BlazeandCave's Advancements Pack
+https://modrinth.com/datapack/blazeandcaves-advancements-pack
 
-# BACAP Language Pack
-# https://www.planetminecraft.com/texture-pack/bacap-language-pack/
+# Enchantment+ (and its resource pack, which goes into a GitHub release)
+https://www.planetminecraft.com/data-pack/enchantment-1-16/
 
-# Enchantment+≈
-# https://www.planetminecraft.com/data-pack/enchantment-1-16/
+# KawaMood's Waystones
+https://modrinth.com/datapack/waystones-data-pack
 
-# FTMC
-# https://www.planetminecraft.com/data-pack/1-13-instant-high-speed-railway-builder-tool-datapack/
+# FTMC Bullet Cart, Railway Builder and Speedometer, ported with tools/port-datapacks.py
+https://www.planetminecraft.com/data-pack/1-13-instant-high-speed-railway-builder-tool-datapack/
 
-# Heaven Dimension
-# https://modrinth.com/datapack/heaven-dimension-fabric/versions?l=datapack&l=fabric
-
-# PK waystone
-# https://modrinth.com/datapack/waystones-data-pack/versions
-
-# Treecapitator
-# https://www.planetminecraft.com/data-pack/treecapitator-datapack-1-13/
+# mod-fixes, built with tools/port-datapacks.py, see patches/README.md
