@@ -20,61 +20,21 @@ Results per phase:
   tick rate  100 % is 20 ticks per second
   tick time  worst values that `/tick query` reported while the players moved
 
-The original data stays untouched. Fake players need offline mode, so the copy runs
-without LuckPerms and without a published port. Needs Docker and Python 3.12 or later.
+The original data stays untouched. Needs Docker and Python 3.12 or later.
 """
 
 import argparse
 import json
-import os
-import platform
 import re
-import shutil
-import subprocess
-import tempfile
 import time
 from collections import defaultdict
 from pathlib import Path
 
-REPOSITORY = Path(__file__).resolve().parent.parent
-# Settings that need files or services this copy does not have.
-SKIPPED = re.compile(r"RESOURCE_PACK|ICON|OPS|MODS|DATAPACKS|CONSOLE|GUI")
+from throwaway_server import Server, throwaway_server
+
 AHEAD = (32, 64, 80)
 SPACING = 40  # chunks between two players, so that they share no terrain
 HEIGHT = 200
-
-
-def run(*command: str | Path, check: bool = True, stdin: str | None = None) -> str:
-    result = subprocess.run(
-        command, capture_output=True, text=True, check=False, input=stdin
-    )
-    if check and result.returncode:
-        raise SystemExit(
-            f"{' '.join(map(str, command))}\n{result.stderr or result.stdout}"
-        )
-    return result.stdout + result.stderr
-
-
-def compose_settings() -> tuple[str, dict[str, str]]:
-    compose = REPOSITORY / "docker-compose.yml"
-    os.environ["RCON_PASSWORD"] = "benchmark"
-    config = json.loads(
-        run("docker", "compose", "-f", compose, "config", "--format", "json")
-    )
-    service = config["services"]["mc"]
-    settings = {
-        k: v for k, v in service["environment"].items() if not SKIPPED.search(k)
-    }
-    return service["image"], settings
-
-
-def copy_data(source: Path, target: Path) -> None:
-    clone = ["-cR"] if platform.system() == "Darwin" else ["-R", "--reflink=auto"]
-    run("cp", *clone, source, target)
-    shutil.rmtree(target / "logs", ignore_errors=True)
-    for jar in (target / "mods").glob("*.jar"):
-        if "luckperms" in jar.name.lower():
-            jar.unlink()
 
 
 def write_script(world: Path, speed: float) -> None:
@@ -131,54 +91,6 @@ def explored_lanes(world: Path, players: int) -> list[tuple[int, int]]:
     raise SystemExit(f"found only {len(lanes)} separate rows of existing terrain")
 
 
-class Server:
-    def __init__(
-        self, name: str, image: str, data: Path, settings: dict, limits: list
-    ) -> None:
-        self.name, self.data = name, data
-        variables = [
-            part for key, value in settings.items() for part in ("-e", f"{key}={value}")
-        ]
-        mount = ["-v", f"{data}:/data"]
-        run("docker", "run", "-d", "--name", name, *limits, *variables, *mount, image)
-
-    def wait_until_ready(self, timeout: int = 240) -> float:
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            log = run("docker", "logs", self.name)
-            if match := re.search(r"Done \(([\d.]+)s\)", log):
-                return float(match[1])
-            if (
-                run("docker", "inspect", "-f", "{{.State.Running}}", self.name).strip()
-                != "true"
-            ):
-                break
-            time.sleep(2)
-        raise SystemExit(f"the server did not start:\n{log[-3000:]}")
-
-    def command(self, *commands: str) -> str:
-        lines = "\n".join(commands) + "\n"
-        output = run(
-            "docker", "exec", "-i", self.name, "rcon-cli", check=False, stdin=lines
-        )
-        return re.sub(r"\x1b\[[0-9;]*m", "", output)
-
-    def memory(self) -> str:
-        usage = run(
-            "docker", "stats", "--no-stream", "--format", "{{.MemUsage}}", self.name
-        )
-        return usage.split("/")[0].strip()
-
-    def pauses(self) -> list[float]:
-        log = "".join(file.read_text() for file in self.data.glob("gc.log*"))
-        return [
-            float(ms)
-            for ms in re.findall(
-                r"Pause (?!.*start).*?([\d.]+)ms\s*$", log, re.MULTILINE
-            )
-        ]
-
-
 def fly(server: Server, lanes: list[tuple[int, int]], seconds: int) -> dict[str, str]:
     for index, (x, z) in enumerate(lanes):
         place = f"{x * 16} {HEIGHT} {z * 16}"
@@ -229,49 +141,27 @@ def main() -> None:
     parser.add_argument("--memory", default="23g", help="memory limit of the container")
     arguments = parser.parse_args()
 
-    image, settings = compose_settings()
-    settings |= dict(item.split("=", 1) for item in arguments.set)
-    for key in arguments.unset:
-        settings.pop(key, None)
-    settings["ONLINE_MODE"] = "false"
-    # Flags for another CPU type must not stop the server from starting here.
-    settings["JVM_XX_OPTS"] = (
-        "-XX:+IgnoreUnrecognizedVMOptions " + settings.get("JVM_XX_OPTS", "")
-    ).strip()
-    settings["JVM_OPTS"] = settings.get("JVM_OPTS", "") + " -Xlog:gc:file=/data/gc.log"
-
-    name = f"mc-benchmark-{os.getpid()}"
-    # The copy sits next to the original, because a cheap clone needs the same file system.
-    work = Path(
-        tempfile.mkdtemp(prefix="benchmark-", dir=arguments.data.resolve().parent)
-    )
-    try:
-        copy_data(arguments.data, work / "data")
-        world = work / "data/world"
-        write_script(world, arguments.speed)
-        lanes = explored_lanes(world, 2 * arguments.players)
-        explored, warm_up = lanes[: arguments.players], lanes[arguments.players :]
-        phases = {
-            "existing terrain": explored,
-            "existing terrain, second visit": explored,
-            "new terrain": [
-                (12000, 12000 + n * SPACING) for n in range(arguments.players)
-            ],
-        }
-        limits = ["--cpus", arguments.cpus, "--memory", arguments.memory]
-        server = Server(name, image, work / "data", settings, limits)
-        print(
-            f"## {arguments.label}: ready after {server.wait_until_ready():.1f} s",
-            flush=True,
-        )
+    lanes = explored_lanes(arguments.data / "world", 2 * arguments.players)
+    explored, warm_up = lanes[: arguments.players], lanes[arguments.players :]
+    phases = {
+        "existing terrain": explored,
+        "existing terrain, second visit": explored,
+        "new terrain": [(12000, 12000 + n * SPACING) for n in range(arguments.players)],
+    }
+    with throwaway_server(
+        arguments.data,
+        dict(item.split("=", 1) for item in arguments.set),
+        arguments.unset,
+        ["--cpus", arguments.cpus, "--memory", arguments.memory],
+        lambda data: write_script(data / "world", arguments.speed),
+    ) as server:
+        seconds = server.wait_until_ready()
+        print(f"## {arguments.label}: ready after {seconds:.1f} s", flush=True)
         fly(server, warm_up, arguments.seconds)
         for phase, lanes in phases.items():
             print(f"{phase}:", flush=True)
             for key, value in fly(server, lanes, arguments.seconds).items():
                 print(f"  {key:10} {value}", flush=True)
-    finally:
-        run("docker", "rm", "-f", name, check=False)
-        shutil.rmtree(work, ignore_errors=True)
 
 
 if __name__ == "__main__":
