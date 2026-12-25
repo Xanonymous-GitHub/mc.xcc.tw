@@ -6,6 +6,9 @@ on. Docker Compose runs it with the `itzg/minecraft-server` image.
 - **Unofficial changes:** read [patches/README.md](patches/README.md) before you change
   mods, datapacks or the Minecraft version. It lists every local patch, and the steps for
   the next upgrade.
+- **Players need no mods:** a plain Minecraft client must be able to join. Run
+  `tools/check-plain-client.py` after every change to mods, datapacks or the version. The
+  server log does not show this problem.
 - **Official first:** use official releases. Patch only what is broken, and write down
   when the patch can go.
 - **World data comes first:** test on a copy of a backup, never on the live world. Before

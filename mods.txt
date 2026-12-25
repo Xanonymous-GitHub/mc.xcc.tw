@@ -91,9 +91,6 @@ https://cdn.modrinth.com/data/3hqwGCUB/versions/WzeXJJQm/easyelytratakeoff-26.4.
 # https://modrinth.com/mod/just-mob-heads/versions?l=fabric 26.4.1
 https://cdn.modrinth.com/data/jzTUm9hE/versions/lsIA3NPk/justmobheads-26.4.1-9.7.jar
 
-# https://modrinth.com/mod/axiom/versions 26.4.1
-https://cdn.modrinth.com/data/N6n5dqoA/versions/hrU6J3Vc/Axiom-6.2.1-for-MC26.4.jar
-
 # https://modrinth.com/mod/styled-chat/versions?l=fabric 26.4.1
 https://cdn.modrinth.com/data/doqSKB0e/versions/8skSotdQ/styled-chat-2.15.0%2B26.4.jar
 

@@ -42,6 +42,8 @@ The image then removes it from the server too.
 |---|---|
 | `tools/check-mod-links.py` | Find mods that call Minecraft methods the new version no longer has |
 | `tools/world-snapshot.py` | Check that an upgrade did not lose players, items or chunks |
+| `tools/check-plain-client.py` | Check that a Minecraft client without any mods can join |
+| `tools/remove-game-rules.py` | Clean a mod's game rules out of the world before you remove the mod |
 | `tools/benchmark.py` | Measure chunk loading for several fast players |
 | `tools/port-datapacks.py` | Rebuild the datapacks that have no official version |
 

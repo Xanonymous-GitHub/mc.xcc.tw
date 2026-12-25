@@ -78,6 +78,20 @@ tools/port-datapacks.py ftmc "<original for 1.21>.zip" "datapacks/<name> for 26.
 
 The originals are in the git history of `datapacks/`.
 
+## Mods that lock players out
+
+Players must be able to join without any mod. While a player joins, Fabric API compares
+some registries, such as blocks, items and, since 26.4, **game rules**. It refuses a player
+whose client lacks an entry that a server mod added.
+
+- **Axiom is removed for this reason.** It adds four game rules, so from 26.4 on only
+  players with Axiom could join. On 26.2 Fabric API did not compare game rules yet. Axiom
+  can come back when its rules are gone or optional, or when Fabric API stops comparing
+  them. `tools/check-plain-client.py` tells.
+- **Clean the world before you remove such a mod.** Its rules stay in `game_rules.dat`.
+  Minecraft then rejects the whole file and resets every rule, `keep_inventory` included.
+  Stop the server and run `tools/remove-game-rules.py <world> <namespace>` first.
+
 ## Next upgrade, step by step
 
 1. Update `mods.txt` with the mod updater, then `VERSION` in `docker-compose.yml`.
@@ -85,8 +99,9 @@ The originals are in the git history of `datapacks/`.
    lacks. Java reports these only when the code runs, sometimes hours after the start.
 3. Unpack a backup, copy it, and start the copy with the new version. Read the whole log.
 4. Compare the copy before and after with `tools/world-snapshot.py`.
-5. Compare the speed with `tools/benchmark.py`.
-6. Take a fresh backup, stop the server, then switch. A world never goes back to an older
+5. Let a plain client join the copy with `tools/check-plain-client.py`.
+6. Compare the speed with `tools/benchmark.py`.
+7. Take a fresh backup, stop the server, then switch. A world never goes back to an older
    version, so the backup is the only way back.
 
 ### What 26.4 changes in an existing world
