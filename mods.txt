@@ -1,154 +1,138 @@
 # Fabric fundamental mods
 
-# https://modrinth.com/mod/fabric-api/versions?c=release 26.2
-https://cdn.modrinth.com/data/P7dR8mSH/versions/BgeCGgGZ/fabric-api-0.159.0%2B26.2.jar
+# https://modrinth.com/mod/fabric-api/versions?c=release 26.4.1
+https://cdn.modrinth.com/data/P7dR8mSH/versions/PBs6hru1/fabric-api-0.170.1%2B26.4.1.jar
 
-# https://modrinth.com/mod/fabric-language-kotlin/versions 26.2
-https://cdn.modrinth.com/data/Ha28R6CL/versions/bdhiINYC/fabric-language-kotlin-1.13.13%2Bkotlin.2.4.10.jar
+# https://modrinth.com/mod/fabric-language-kotlin/versions 26.4.1
+https://cdn.modrinth.com/data/Ha28R6CL/versions/5gm6MHc3/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar
 
 # Optimization mods
 # The mods used in the server, aims for performance and stability.
 # ref: https://gist.github.com/Obydux/55b967f5dcc00633fe895e5a473363d5
 
-# https://modrinth.com/mod/lithium/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/gvQqBUqZ/versions/f7vZ0VWU/lithium-fabric-0.25.3%2Bmc26.2.jar
+# https://modrinth.com/mod/lithium/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/gvQqBUqZ/versions/8yeb3Imo/lithium-fabric-0.27.1%2Bmc26.4.jar
 
-# https://modrinth.com/mod/vmp-fabric/versions 26.2
-https://cdn.modrinth.com/data/wnEe9KBa/versions/d6FfpWFI/vmp-fabric-mc26.2-0.2.0%2Bbeta.7.236-all.jar
+# https://modrinth.com/mod/vmp-fabric/versions 26.4.1
+https://cdn.modrinth.com/data/wnEe9KBa/versions/MBSNAvtx/vmp-fabric-mc26.4.1-0.2.0%2Bbeta.7.241-all.jar
 
-# https://modrinth.com/mod/ferrite-core/versions?l=fabric 26.2
+# https://modrinth.com/mod/ferrite-core/versions?l=fabric 26.4.1
 https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar
 
-# https://github.com/gnembon/fabric-carpet/releases 26.2
-https://github.com/gnembon/fabric-carpet/releases/download/v26.2/fabric-carpet-26.2%2Bv260616.jar
+# https://github.com/gnembon/fabric-carpet/releases 26.4.1
+https://github.com/gnembon/fabric-carpet/releases/download/v26.4.1/fabric-carpet-26.4.1%2Bv261219.jar
 
-# https://modrinth.com/mod/c2me-fabric/versions 26.2
-https://cdn.modrinth.com/data/VSNURh3q/versions/sOfMfJPD/c2me-fabric-mc26.2-0.4.2-alpha.0.41.jar
+# https://modrinth.com/mod/c2me-fabric/versions 26.4.1
+https://cdn.modrinth.com/data/VSNURh3q/versions/vzQuYLE3/c2me-fabric-mc26.4.1-0.4.2-alpha.0.175.jar
 
-# https://modrinth.com/plugin/chunky/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/fALzjamp/versions/4Eotm6ov/Chunky-Fabric-1.5.3.jar
+# https://modrinth.com/plugin/chunky/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/fALzjamp/versions/bxJB76HB/Chunky-Fabric-1.5.123.jar
 
-# https://modrinth.com/mod/spark/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/l6YH9Als/versions/iYFOl6lQ/spark-1.10.173-fabric.jar
+# https://modrinth.com/mod/spark/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/l6YH9Als/versions/oFdLOql0/spark-1.10.203-fabric.jar
 
-# https://modrinth.com/mod/view-distance-fix/versions 26.2
-https://cdn.modrinth.com/data/nxrXbh5K/versions/NLZneHzk/viewdistancefix-fabric-1.0.2%2B26.2.jar
+# https://modrinth.com/mod/view-distance-fix/versions 26.4.1
+https://cdn.modrinth.com/data/nxrXbh5K/versions/OE5R8Jqr/viewdistancefix-fabric-1.0.2%2B26.4.jar
 
-# https://modrinth.com/mod/badpackets/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/ftdbN0KK/versions/SgNrUT3E/badpackets-fabric-0.12.2.jar
+# https://modrinth.com/mod/servercore/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/4WWQxlQP/versions/7kwNUF94/servercore-fabric-1.6.2%2B26.4.1.jar
 
-# https://modrinth.com/plugin/raknetify/versions?l=fabric 1.21.11
-# https://cdn.modrinth.com/data/5IovSY3u/versions/p9miLnd3/raknetify-fabric-0.1.0%2Balpha.5.195-all.jar
-
-# https://modrinth.com/mod/servercore/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/4WWQxlQP/versions/edrtnY9v/servercore-fabric-1.5.19%2B26.2.jar
-
-# https://modrinth.com/mod/debugify/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/QwxR6Gcd/versions/V2I3yC58/debugify-26.2.0.0.jar
+# https://modrinth.com/mod/debugify/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/QwxR6Gcd/versions/FIckfIc3/debugify-26.4.1.0.jar
 
 # Required mods
 
-# https://modrinth.com/mod/owo-lib/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/ccKDOlHs/versions/1h9g10ru/owo-lib-0.13.1%2B26.2.jar
+# https://modrinth.com/mod/blossomlib/versions?l=fabric&c=release 26.4.1
+https://cdn.modrinth.com/data/Xw7lTsbM/versions/dtgk2uVC/blossom-lib-2.7.0%2B26.4.jar
 
-# https://modrinth.com/mod/blossomlib/versions?l=fabric&c=release 26.2
-https://cdn.modrinth.com/data/Xw7lTsbM/versions/hhddMuBF/blossom-lib-2.6.0%2B26.2.jar
+# https://modrinth.com/mod/collective/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/e0M1UDsY/versions/UpLICQcr/collective-26.4.1-9.8.jar
 
-# https://modrinth.com/mod/collective/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/e0M1UDsY/versions/M75JwjyS/collective-26.2.0-8.39.jar
+# https://modrinth.com/mod/lithostitched/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/XaDC71GB/versions/acSsBxLl/lithostitched-2.0.9-fabric-26.4.jar
 
-# https://modrinth.com/mod/yacl/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/1eAoo2KR/versions/cnfPzuFU/yet_another_config_lib_v3-3.9.6%2B26.2-fabric.jar
-
-# https://modrinth.com/mod/resourceful-lib/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/G1hIVOrD/versions/4BbCbnE6/ResourcefulLib-5.0.4.jar
-
-# https://modrinth.com/mod/lithostitched/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/XaDC71GB/versions/V3XWhM8r/lithostitched-1.8.0%2Bbeta3-fabric-26.2.jar
+# https://modrinth.com/mod/mezzconfig/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/7tEfOcA7/versions/KqcEYBc0/mezz_config-26.4.1-fabric-0.7.6.jar
 
 # Features mods
 
-# https://modrinth.com/datapack/vanilla-refresh/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/gWO6Zqey/versions/e4Gn0vUO/vanilla-refresh-1.4.31.jar
+# https://modrinth.com/datapack/vanilla-refresh/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/gWO6Zqey/versions/U5vsfwe5/vanilla-refresh-1.4.33.jar
 
-# https://modrinth.com/datapack/mine-treasure/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/5y2R1ofr/versions/W9z1MH3f/mine-treasure-1.6.4.jar
+# pinned: made for 26.4, tested on 26.4.1
+# https://modrinth.com/datapack/mine-treasure/versions?l=fabric 26.4
+https://cdn.modrinth.com/data/5y2R1ofr/versions/JwJMUdKn/mine-treasure-1.6.6.jar
 
-# https://modrinth.com/datapack/spawn-animations/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/zrzYrlm0/versions/2W3Fq5gV/spawnanimations-v1.11.5-mc1.17-26.2.9-mod.jar
+# https://modrinth.com/datapack/spawn-animations/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/zrzYrlm0/versions/inQuuNtf/spawnanimations-v1.11.7%2Bbump-mc1.17-26.4.9-mod.jar
 
-# https://modrinth.com/plugin/worldedit/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/1u6JkXh5/versions/6YnCYPwc/worldedit-mod-7.4.5.jar
+# https://modrinth.com/plugin/worldedit/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/1u6JkXh5/versions/Fgorsc3u/worldedit-mod-7.4.7-beta-01.jar
 
-# https://modrinth.com/mod/share-ender-chest/versions 26.2
-https://cdn.modrinth.com/data/3D8J5fZB/versions/k4M3kdLm/shareenderchest-2.0.4.jar
+# pinned: the official 2.0.5 crashes on 26.4, local-mods/ has a patched build, see patches/README.md
+# https://modrinth.com/mod/share-ender-chest/versions 26.3
+# https://cdn.modrinth.com/data/3D8J5fZB/versions/RMG4B3yZ/shareenderchest-2.0.5.jar
 
-# https://modrinth.com/mod/luckperms/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/Vebnzrzj/versions/UHUghDkV/LuckPerms-Fabric-5.5.57.jar
+# https://modrinth.com/mod/luckperms/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/Vebnzrzj/versions/gErlpuEF/LuckPerms-Fabric-5.5.98.jar
 
-# https://modrinth.com/mod/ledger/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/LVN9ygNV/versions/KpVLPOJk/ledger-1.3.23.jar
+# https://modrinth.com/mod/ledger/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/LVN9ygNV/versions/X7HzR59t/ledger-1.3.26.jar
 
-# https://modrinth.com/mod/blossomtpa/versions?l=fabric&c=release 26.2
-https://cdn.modrinth.com/data/Y25EUH1s/versions/juT7Et0U/blossom-tpa-2.2.14%2B26.1.jar
+# https://modrinth.com/mod/blossomtpa/versions?l=fabric&c=release 26.4.1
+https://cdn.modrinth.com/data/Y25EUH1s/versions/GZCtDkB8/blossom-tpa-2.3.0%2B26.4.jar
 
-# https://modrinth.com/mod/journeymap/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/lfHFW1mp/versions/24Ydvogd/journeymap-fabric-26.2-6.0.6.jar
+# https://modrinth.com/mod/journeymap/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/lfHFW1mp/versions/HwW9Or0I/journeymap-fabric-26.4.1-6.0.12.jar
 
-# https://modrinth.com/mod/easy-elytra-takeoff/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/3hqwGCUB/versions/7Aba4chS/easyelytratakeoff-26.2.0-4.5.jar
+# https://modrinth.com/mod/easy-elytra-takeoff/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/3hqwGCUB/versions/WzeXJJQm/easyelytratakeoff-26.4.1-5.0.jar
 
-# https://modrinth.com/mod/just-mob-heads/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/jzTUm9hE/versions/xwJK8iyb/justmobheads-26.2.0-9.4.jar
+# https://modrinth.com/mod/just-mob-heads/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/jzTUm9hE/versions/lsIA3NPk/justmobheads-26.4.1-9.7.jar
 
-# https://modrinth.com/mod/coord-finder/versions?l=fabric 1.21.10
-# https://cdn.modrinth.com/data/kPkTtp4N/versions/7qLQenlv/coordfinder-fabric-1.21.10-1.1.0.jar
+# https://modrinth.com/mod/axiom/versions 26.4.1
+https://cdn.modrinth.com/data/N6n5dqoA/versions/hrU6J3Vc/Axiom-6.2.1-for-MC26.4.jar
 
-# https://modrinth.com/mod/axiom/versions 26.2
-https://cdn.modrinth.com/data/N6n5dqoA/versions/o59cWLPI/Axiom-6.0.5-for-MC26.2.jar
+# https://modrinth.com/mod/styled-chat/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/doqSKB0e/versions/8skSotdQ/styled-chat-2.15.0%2B26.4.jar
 
-# https://modrinth.com/mod/stackdeobf/versions 1.21.11
-# https://cdn.modrinth.com/data/NusMqsjF/versions/pyiVLk9R/StackDeobfuscatorFabric-1.4.3%2B08e71cc.jar
+# https://modrinth.com/mod/first-join-message/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/Ppny3rjF/versions/OPVHXwdd/firstjoinmessage-26.4.1-3.9.jar
 
-# https://modrinth.com/mod/styled-chat/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/doqSKB0e/versions/A7ihc7ss/styled-chat-2.13.0%2B26.2.jar
+# https://modrinth.com/mod/styledplayerlist/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/DQIfKUHf/versions/Kb5FAHV2/styledplayerlist-3.14.0%2B26.4.jar
 
-# https://modrinth.com/mod/first-join-message/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/Ppny3rjF/versions/Hci5qr3o/firstjoinmessage-26.2.0-3.8.jar
+# https://modrinth.com/mod/appleskin/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/EsAfCjCV/versions/isur8gjV/appleskin-fabric-mc26.4-3.0.10.jar
 
-# https://modrinth.com/mod/styledplayerlist/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/DQIfKUHf/versions/dphV3ifd/styledplayerlist-3.12.0%2B26.2.jar
+# pinned: made for 26.4, tested on 26.4.1
+# https://modrinth.com/mod/leukocyte/versions?l=fabric 26.4
+https://cdn.modrinth.com/data/hsRVgp6Q/versions/ldAEHkK8/leukocyte-0.4.2%2B26.4.jar
 
-# https://modrinth.com/mod/appleskin/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/EsAfCjCV/versions/uo5bAN1Y/appleskin-fabric-mc26.2-3.0.10.jar
+# pinned: works on 26.4 with datapacks/mod-fixes_mc-26-4.zip, see patches/README.md
+# https://modrinth.com/mod/incendium/versions?l=fabric 26.3
+https://cdn.modrinth.com/data/ZVzW5oNS/versions/D4vWUd23/Incendium_26.3_v5.5.4%2B26.3.jar
 
-# https://modrinth.com/mod/leukocyte/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/hsRVgp6Q/versions/Sn21oQvF/leukocyte-0.4.0%2B26.2.jar
+# https://modrinth.com/mod/structory/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/aKCwCJlY/versions/K8fQA6YD/Structory_26.4_v1.3.18%2B26.4.jar
 
-# https://modrinth.com/mod/incendium/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/ZVzW5oNS/versions/vPwuqZ5y/Incendium_26.2_v5.5.1.jar
+# https://modrinth.com/mod/nullscape/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/LPjGiSO4/versions/OsMN3CTr/Nullscape_26.4_v2.0.1%2B26.4.jar
 
-# https://modrinth.com/mod/structory/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/aKCwCJlY/versions/TUbwu7eG/Structory_26.2_v1.3.7.jar
-
-# https://modrinth.com/mod/nullscape/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/LPjGiSO4/versions/lpsdO6Sg/Nullscape_26.2_v1.2.20.jar
-
-# https://modrinth.com/mod/jei/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/u6dRKJwZ/versions/SXeM2IjU/jei-26.2-fabric-30.39.0.233.jar
+# https://modrinth.com/mod/jei/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/u6dRKJwZ/versions/91ezNmj9/jei-26.4.1-fabric-32.5.0.18.jar
 
 # datapacks
 
-# https://modrinth.com/datapack/amplified-nether/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/wXiGiyGX/versions/agiByWs3/Amplified_Nether_26.2_v1.2.16.jar
+# https://modrinth.com/datapack/amplified-nether/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/wXiGiyGX/versions/o8wCP8Zr/Amplified_Nether_26.4_v1.3.1%2B26.4.jar
 
-# https://modrinth.com/datapack/terralith/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/8oi3bsk5/versions/OxfI2n80/Terralith_26.2_v2.6.4.jar
+# https://modrinth.com/datapack/terralith/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/8oi3bsk5/versions/yyBrw40Z/Terralith-v3.0.0%2B26.4-Fabric.jar
 
-# https://modrinth.com/datapack/continents/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/bQ5TJA1E/versions/bVXaqvWr/Continents_26.2_v1.1.14.jar
+# https://modrinth.com/datapack/continents/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/bQ5TJA1E/versions/QVwNpAAq/Continents_26.4_v1.2.1%2B26.4.jar
 
-# https://modrinth.com/datapack/structory-towers/versions?l=fabric 26.2
-https://cdn.modrinth.com/data/j3FONRYr/versions/ziO4YIv1/Structory_Towers_26.2_v1.0.17.jar
-
-
+# https://modrinth.com/datapack/structory-towers/versions?l=fabric 26.4.1
+https://cdn.modrinth.com/data/j3FONRYr/versions/IqpOe6Di/Structory_Towers_26.4_v1.0.20%2B26.4.jar

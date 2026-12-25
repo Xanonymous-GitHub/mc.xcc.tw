@@ -33,6 +33,7 @@ Definitions:
 - If a previously commented URL now has a valid target version, update the URL and uncomment it.
 - If an active URL no longer matches the required game version by the version-string rule, comment it out.
 - Do not update unrelated comments, headings, or spacing.
+- Do not change an item that has a `# pinned: <reason>` line directly above it. It works on the server although its metadata does not name the target version, or it has a local patch (see `patches/README.md`). If the helper reports an official build for it, test that build, then remove the pin and the patch.
 
 ## Source Rules
 

@@ -5,6 +5,8 @@ import path from "node:path";
 
 const USER_AGENT = "opencode-minecraft-mod-updater/1.0";
 const STABLE_GAME_VERSION_RE = /^\d+\.\d+(?:\.\d+)?$/;
+// A line like "# pinned: <reason>" above an item protects it from changes.
+const PINNED_RE = /^#\s*pinned:/;
 
 function usage() {
   console.error("Usage: bun .opencode/skills/minecraft-mod-updater/scripts/update-mods.mjs [--check|--dry-run] <target-version> [mods-file]");
@@ -72,6 +74,7 @@ function parseItems(lines) {
       versionString: sourceMatch[2],
       downloadUrl: downloadMatch[2],
       commented: Boolean(downloadMatch[1]),
+      pinned: PINNED_RE.test(lines[i - 1] ?? ""),
     });
   }
 
@@ -278,10 +281,16 @@ async function main() {
   const changedItems = [];
   const unchangedItems = [];
   const failedItems = [];
+  const pinnedItems = [];
 
   for (const item of items) {
     try {
       const result = await resolveItem(item, target);
+      if (item.pinned) {
+        const isNew = result.active && result.downloadUrl !== item.downloadUrl;
+        pinnedItems.push(`${result.label}: ${isNew ? `official ${target} build available: ${result.downloadUrl}` : `no official ${target} build yet`}`);
+        continue;
+      }
       const changed = applyResult(lines, item, result);
       const status = result.active ? "active" : "commented";
       const message = `${result.label}: ${status} ${result.versionString}`;
@@ -303,9 +312,11 @@ async function main() {
   console.log(`${items.length} mod items checked for ${target}`);
   console.log(`${changedItems.length} would change${dryRun ? "" : "d"}`);
   console.log(`${unchangedItems.length} unchanged`);
+  console.log(`${pinnedItems.length} pinned/left unchanged`);
   console.log(`${failedItems.length} failed/left unchanged`);
 
   for (const item of changedItems) console.log(`CHANGE ${item}`);
+  for (const item of pinnedItems) console.log(`PINNED ${item}`);
   for (const item of failedItems) console.log(`FAIL ${item}`);
 
   if (check && fileChanged) {
