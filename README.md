@@ -139,5 +139,13 @@ Some settings live in the world itself, for example `world/carpet.conf`. To edit
 server and open a shell in a container that has the volume mounted:
 
 ```bash
+docker compose stop mc
 docker compose -f docker-compose-volume-check.yml up -d
+docker compose -f docker-compose-volume-check.yml exec mc bash
+```
+
+This container takes the place of the server container. Start the server again with:
+
+```bash
+docker compose up -d
 ```
